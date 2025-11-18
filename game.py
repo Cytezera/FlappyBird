@@ -14,7 +14,7 @@ WHITE = (255,255,255)
 
 bird = Bird(100,HEIGHT // 2 , "bird.png", 30 , 30)
 
-pipe_manager = PipeManager(WIDTH, HEIGHT )
+pipe_manager = PipeManager(WIDTH, HEIGHT, "pipe_top.png","pipe_bottom.png" )
 SPAWNPIPE = pygame.USEREVENT
 pygame.time.set_timer(SPAWNPIPE, 1500)
 
@@ -23,7 +23,7 @@ score = 0
 
 def check_collision(bird, pipes):
     for pipe in pipes:
-        if bird.rect.colliderect(pipe):
+        if bird.rect.colliderect(pipe["rect"]):
             return False 
     if bird.rect.top <= 0 or bird.rect.bottom >= HEIGHT:
         return False 
@@ -54,6 +54,11 @@ while True:
     if game_active: 
         bird.update()
         pipe_manager.move()
+        for pipe in pipe_manager.pipes:
+            if pipe["rect"].right < bird.rect.left and not pipe["passed"]:
+                score += 0.5
+                pipe["passed"] = True 
+
         game_active = check_collision(bird, pipe_manager.pipes)
 
     screen.fill(WHITE)
