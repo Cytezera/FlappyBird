@@ -75,3 +75,18 @@ class Agent:
         for param, target_param in zip(self.model.parameters(), self.target_model.parameters()):
             target_param.data.copy_(0.995*target_param.data + 0.005*param.data)
 
+    def save(self, filepath="flappy_model.pth"):
+        torch.save({
+            'model_state_dict': self.model.state_dict(),
+            'target_model_state_dict': self.target_model.state_dict(),
+            'optimizer_state_dict': self.optimizer.state_dict(),
+            'epsilon': self.epsilon
+        }, filepath)
+
+    def load(self, filepath="flappy_model.pth"):
+        checkpoint = torch.load(filepath)
+        self.model.load_state_dict(checkpoint['model_state_dict'])
+        self.target_model.load_state_dict(checkpoint['target_model_state_dict'])
+        self.optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
+        self.epsilon = checkpoint['epsilon']
+
